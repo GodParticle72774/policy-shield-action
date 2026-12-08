@@ -1,0 +1,91 @@
+name: "Policy Shield PR Gate"
+description: "Scan PR diffs, MCP configs, and agent prompts for copyleft contamination, secret/PII leaks, and prompt-injection vectors."
+author: "GodParticle72774"
+branding:
+  icon: "lock"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Repository directory to scan."
+    required: false
+    default: "."
+  diff-file:
+    description: "Optional unified git diff file path from the PR."
+    required: false
+    default: ""
+  repo-targets:
+    description: "Optional comma or newline-separated repository list (>1 requires Team/Org license)."
+    required: false
+    default: ""
+  org-mode:
+    description: "Enable Org-wide compliance & custom policy rules (requires Polar.sh Org license)."
+    required: false
+    default: "false"
+  custom-rules-file:
+    description: "Optional JSON file with custom regex policy rules (requires Org license)."
+    required: false
+    default: ""
+  sarif-file:
+    description: "Output SARIF v2.1.0 file path for GitHub Code Scanning."
+    required: false
+    default: "policy-shield-results.sarif"
+  fail-on:
+    description: "Minimum severity to fail the PR check (critical, high, medium, none)."
+    required: false
+    default: "high"
+  polar-license-key:
+    description: "Polar.sh or offline Ed25519 Org/Team license key (optional for free single-repo tier)."
+    required: false
+    default: ""
+  polar-org-id:
+    description: "Polar.sh organization ID for online key validation."
+    required: false
+    default: "f4121c09-d927-4b20-a0cb-bf35d3f4c895"
+  ed25519-public-key:
+    description: "Optional custom Ed25519 public key (PEM or base64url) for offline verification."
+    required: false
+    default: ""
+
+outputs:
+  sarif-file:
+    description: "Path to the generated SARIF v2.1.0 report."
+    value: ${{ steps.run_shield.outputs.sarif-file }}
+  findings-count:
+    description: "Total findings detected."
+    value: ${{ steps.run_shield.outputs.findings-count }}
+  critical-count:
+    description: "Critical findings detected."
+    value: ${{ steps.run_shield.outputs.critical-count }}
+  license-tier:
+    description: "Active license tier (free, team, or org)."
+    value: ${{ steps.run_shield.outputs.license-tier }}
+  verdict:
+    description: "Gate verdict (PASS, FAIL, or GATED_LICENSE_REQUIRED)."
+    value: ${{ steps.run_shield.outputs.verdict }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install Policy Shield dependencies
+      shell: bash
+      run: python -m pip install --no-cache-dir -r "${{ github.action_path }}/requirements.txt"
+    - name: Run Policy Shield PR Gate
+      id: run_shield
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_DIFF_FILE: ${{ inputs.diff-file }}
+        INPUT_REPO_TARGETS: ${{ inputs.repo-targets }}
+        INPUT_ORG_MODE: ${{ inputs.org-mode }}
+        INPUT_CUSTOM_RULES_FILE: ${{ inputs.custom-rules-file }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_POLAR_LICENSE_KEY: ${{ inputs.polar-license-key }}
+        INPUT_POLAR_ORG_ID: ${{ inputs.polar-org-id }}
+        INPUT_ED25519_PUBLIC_KEY: ${{ inputs.ed25519_public-key }}
+      run: python "${{ github.action_path }}/run_policy_shield.py"
