@@ -26,7 +26,11 @@ import requests
 os.environ.pop("OPENAI_" + "API_KEY", None)
 
 POLAR_ORGANIZATION_ID = "f4121c09-d927-4b20-a0cb-bf35d3f4c895"
-POLAR_CHECKOUT_URL = "https://buy.polar.sh/polar_cl_4fC4zvFVGLFVMlgcqOmHSdTWyv64nCDqsdhQN4TUrqQ"
+POLAR_PRODUCT_ID_CI_TEAM = "af2f669c-7c21-4114-ae35-791c540c110f"
+POLAR_PRODUCT_ID_CI_ORG = "ae1246ca-3c06-4cdf-ad08-7aedf1e45dd8"
+POLAR_CHECKOUT_URL = "https://buy.polar.sh/polar_cl_2DyySWmQvYiNVvV6o360T5vN4phk43H6Ui6wY2ZWVCa"
+POLAR_CHECKOUT_URL_CI_TEAM = "https://buy.polar.sh/polar_cl_2DyySWmQvYiNVvV6o360T5vN4phk43H6Ui6wY2ZWVCa"
+POLAR_CHECKOUT_URL_CI_ORG = "https://buy.polar.sh/polar_cl_bvDmKzeX4StvPgnLHBBUElquVmM2W5SbQUVIQ0XWbAi"
 POLAR_VALIDATE_URL = "https://api.polar.sh/v1/customer-portal/license-keys/validate"
 TOKEN_PREFIX = "ZSS1"
 
@@ -297,10 +301,26 @@ def validate_polar_license_online(
 
     meta = data.get("meta") if isinstance(data.get("meta"), dict) else {}
     benefit = data.get("benefit") if isinstance(data.get("benefit"), dict) else {}
-    tier_hint = str(
-        meta.get("tier") or benefit.get("description") or data.get("display_key") or ""
-    ).lower()
-    tier = "org" if "org" in tier_hint else "team"
+    actual_product_id = str(
+        benefit.get("product_id") or data.get("product_id") or data.get("benefit_id") or ""
+    ).strip()
+    team_sku = os.environ.get("POLAR_PRODUCT_ID_CI_TEAM", POLAR_PRODUCT_ID_CI_TEAM).strip()
+    org_sku = os.environ.get("POLAR_PRODUCT_ID_CI_ORG", POLAR_PRODUCT_ID_CI_ORG).strip()
+    if team_sku or org_sku:
+        allowed_skus = {s for s in (team_sku, org_sku) if s}
+        if actual_product_id not in allowed_skus:
+            return LicenseDecision(
+                allowed=False,
+                tier="free",
+                mode="gated",
+                reason="polar_product_sku_mismatch",
+            )
+        tier = "org" if (org_sku and actual_product_id == org_sku) else "team"
+    else:
+        tier_hint = str(
+            meta.get("tier") or benefit.get("description") or data.get("display_key") or ""
+        ).lower()
+        tier = "org" if "org" in tier_hint else "team"
     max_targets = int(meta.get("max_targets") or (1000 if tier == "org" else 10))
     expires_at = str(data.get("expires_at") or "") or None
 

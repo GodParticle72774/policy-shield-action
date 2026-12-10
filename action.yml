@@ -1,5 +1,5 @@
 name: "Policy Shield PR Gate"
-description: "Scan PR diffs, MCP configs, and agent prompts for copyleft contamination, secret/PII leaks, and prompt-injection vectors."
+description: "Deterministic PR gate for diffs, MCP configs & AI prompts: blocks copyleft licenses, secrets, PII & prompt injection."
 author: "GodParticle72774"
 branding:
   icon: "lock"

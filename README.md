@@ -37,7 +37,7 @@ jobs:
 
 - **Free Single-Repo Tier (`$0`):** Unlimited PR scans for a single repository with built-in policy, secret/PII, MCP, and Agent-Shield rules.
 - **Org Tier (`$49/mo`) via Polar.sh Self-Serve:** Unlocks `org-mode: true`, custom JSON policy rules (`custom-rules-file`), and multi-repo matrices (`repo-targets` > 1), validated via Polar.sh (`POST https://api.polar.sh/v1/customer-portal/license-keys/validate` with default `organization_id: f4121c09-d927-4b20-a0cb-bf35d3f4c895`) or offline signed `ZSS1` Ed25519 keys.
-- **Upgrade Checkout:** [Get a Polar.sh License Key](https://buy.polar.sh/polar_cl_4fC4zvFVGLFVMlgcqOmHSdTWyv64nCDqsdhQN4TUrqQ)
+- **Upgrade Checkout:** [ShopGuard CI Team ($29/mo)](https://buy.polar.sh/polar_cl_2DyySWmQvYiNVvV6o360T5vN4phk43H6Ui6wY2ZWVCa) | [ShopGuard CI Org ($49/mo)](https://buy.polar.sh/polar_cl_bvDmKzeX4StvPgnLHBBUElquVmM2W5SbQUVIQ0XWbAi)
 
 ## License
 
